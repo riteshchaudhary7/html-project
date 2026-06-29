@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Real City Traffic Simulation</title>
+
+  <style>
+    body {
+      margin: 0;
+      background:#87CEEB; /* sky */
+      font-family: Arial;
+    }
+
+    /* CITY ROAD (CROSS INTERSECTION) */
+    .road-v {
+      position: absolute;
+      left: 45%;
+      width: 120px;
+      height: 100%;
+      background: #3d3d3d;
+    }
+
+    .road-h {
+      position: absolute;
+      top: 40%;
+      width: 100%;
+      height: 120px;
+      background: #3d3d3d;
+    }
+
+    /* ROAD LINES */
+    .line {
+      position: absolute;
+      background: repeating-linear-gradient(
+        white 0px,
+        white 20px,
+        transparent 20px,
+        transparent 40px
+      );
+    }
+
+    .v-line {
+      width: 4px;
+      height: 100%;
+      left: 50%;
+    }
+
+    .h-line {
+      height: 4px;
+      width: 100%;
+      top: 50%;
+    }
+
+    /* BUILDINGS */
+    .building {
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      background: #666;
+      border: 2px solid #444;
+    }
+
+    .b1 { top: 20px; left: 20px; }
+    .b2 { top: 20px; right: 20px; }
+    .b3 { bottom: 20px; left: 20px; }
+    .b4 { bottom: 20px; right: 20px; }
+
+    /* CAR */
+    .car {
+      width: 50px;
+      height: 30px;
+      position: absolute;
+      border-radius: 5px;
+    }
+
+    /* TRAFFIC LIGHT (SIDE) */
+    .lightBox {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 60px;
+      height: 150px;
+      background: black;
+      padding: 8px;
+      border-radius: 10px;
+    }
+
+    .light {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      margin: 8px auto;
+      opacity: 0.3;
+    }
+
+    .red { background: red; }
+    .yellow { background: yellow; }
+    .green { background: green; }
+  </style>
+</head>
+
+<body>
+
+<!-- ROADS -->
+<div class="road-v"></div>
+<div class="road-h"></div>
+
+<!-- ROAD LINES -->
+<div class="line v-line"></div>
+<div class="line h-line"></div>
+
+<!-- BUILDINGS -->
+<div class="building b1"></div>
+<div class="building b2"></div>
+<div class="building b3"></div>
+<div class="building b4"></div>
+
+<!-- TRAFFIC LIGHT -->
+<div class="lightBox">
+  <div id="red" class="light red"></div>
+  <div id="yellow" class="light yellow"></div>
+  <div id="green" class="light green"></div>
+</div>
+
+<!-- CARS -->
+<div id="car1" class="car" style="top:47%; left:0; background:red;"></div>
+<div id="car2" class="car" style="top:47%; left:-100px; background:blue;"></div>
+<div id="car3" class="car" style="top:47%; left:-200px; background:green;"></div>
+
+<script>
+
+let state = "green";
+
+// horizontal cars (real traffic flow)
+let cars = [
+  { el: document.getElementById("car1"), x: 0, speed: 2 },
+  { el: document.getElementById("car2"), x: -100, speed: 2 },
+  { el: document.getElementById("car3"), x: -200, speed: 2 }
+];
+
+// stop point (middle intersection)
+let stopPoint = window.innerWidth * 0.45;
+
+// 🚦 change traffic light
+function changeLight() {
+  if (state === "green") state = "yellow";
+  else if (state === "yellow") state = "red";
+  else state = "green";
+
+  updateLight();
+}
+
+function updateLight() {
+  document.getElementById("red").style.opacity = 0.3;
+  document.getElementById("yellow").style.opacity = 0.3;
+  document.getElementById("green").style.opacity = 0.3;
+
+  document.getElementById(state).style.opacity = 1;
+}
+
+// 🚗 REALISTIC TRAFFIC RULE (intersection based)
+function moveCars() {
+
+  for (let i = 0; i < cars.length; i++) {
+
+    let car = cars[i];
+    let move = car.speed;
+
+    // 🛑 RED LIGHT → stop before intersection
+    if (state === "red") {
+      if (car.x + 50 >= stopPoint) {
+        move = 0;
+      }
+    }
+
+    // 🟡 slow down
+    else if (state === "yellow") {
+      move = car.speed / 2;
+    }
+
+    // 🚗 spacing rule (queue)
+    if (i > 0) {
+      let front = cars[i - 1];
+      if (car.x + 60 >= front.x) {
+        move = 0;
+      }
+    }
+
+    car.x += move;
+    car.el.style.left = car.x + "px";
+
+    // reset loop
+    if (car.x > window.innerWidth + 100) {
+      car.x = -300;
+    }
+  }
+}
+
+setInterval(changeLight, 5000);
+setInterval(moveCars, 30);
+
+updateLight();
+
+</script>
+
+</body>
+</html>
